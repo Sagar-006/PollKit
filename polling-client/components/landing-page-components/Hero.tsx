@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import LandingForm from "./LandingForm";
+import LandingForm from "../LandingForm";
 
 export default function Hero (){
 

@@ -3,7 +3,6 @@ import * as controller from "./pooling.controller.js";
 import { isLoggedIn } from "../auth/auth.middleware.js";
 import {optionalAuth} from "./pooling.middleware.js"; 
 
-
 const router = Router();
 
 router.get("/allpools",isLoggedIn,controller.allPools);

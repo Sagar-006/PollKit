@@ -1,6 +1,6 @@
 import { BarChart3, CheckCircle2, Share2, ShieldCheck, Zap } from "lucide-react";
 import Link from "next/link";
-import { Button } from "./ui/button";
+import { Button } from "../ui/button";
 
 
 export default function Footer  ()  {

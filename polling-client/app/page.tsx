@@ -1,6 +1,6 @@
-import  Footer  from "@/components/footer";
-import Hero from "@/components/Hero";
-import MainNavbar from "@/components/MainNavbar";
+import  Footer  from "@/components/landing-page-components/Footer";
+import Hero from "@/components/landing-page-components/Hero";
+import MainNavbar from "@/components/landing-page-components/MainNavbar";
 
 
 export default function Home() {

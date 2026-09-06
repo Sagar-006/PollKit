@@ -28,6 +28,7 @@ export async function GET(req: Request, { params }: RouteProps) {
     );
 
     const data = await response.json();
+    console.log("data in nextjs backend",data)
 
     return NextResponse.json(data, {
       status: response.status,

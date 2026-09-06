@@ -27,33 +27,21 @@ export default async function Vote({
     cache: "no-store",
   });
 
-  // if (!res.ok) {
-  //   return (
-  //     <div className="flex justify-center py-8 px-4">
-  //       <h1>Poll not found.</h1>
-  //     </div>
-  //   );
-  // }
-
   const data = await res.json();
 
-  // if (!data.result?.poll) {
-  //   return (
-  //     <div className="flex justify-center py-8 px-4">
-  //       <h1>Poll not found.</h1>
-  //     </div>
-  //   );
-  // }
+  if (data.result.status === "closed" && data.result.result.poll.anonymousVoting){
+    return <PollResults result={data.result.result} />;
+  };
 
-  // Login required for non-anonymous polls
   if (!data.result.poll?.anonymousVoting && !accessToken) {
+    // Login required for non-anonymous polls
     return (
       <div className="flex justify-center py-8 px-4">
         <div className="w-full max-w-md bg-background border rounded-2xl p-6 text-center space-y-4">
           <h2 className="text-lg font-semibold">Login required</h2>
 
           <p className="text-sm text-muted-foreground">
-            This poll requires you to login to vote.
+            This poll requires you to login to vote OR see result!
           </p>
 
           <Link href={`/login?redirect=/poll/${id}`}>
