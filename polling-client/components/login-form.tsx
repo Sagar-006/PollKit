@@ -69,7 +69,6 @@ export function LoginForm({
       const data = await login.json();
 
       if (!login.ok) {
-        // ✅ API errors (400, 401) come here — show backend message
         toast.error(data.message || "Something went wrong.");
         return;
       }
@@ -80,7 +79,7 @@ export function LoginForm({
           email: "",
           password: "",
         });
-        router.push(redirect || "/dashboard");
+        router.replace(redirect || "/dashboard");
       }
     }catch(e:any) {
       toast.error("Network error. Please try again.");
@@ -116,12 +115,7 @@ export function LoginForm({
               <Field>
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Password</FieldLabel>
-                  {/* <a
-                    href="#"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password?
-                  </a> */}
+          
                 </div>
                 <Input id="password" name="password" value={formData.password} onChange={handleChange} type="password" required />
               </Field>

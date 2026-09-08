@@ -84,7 +84,7 @@ export async function middleware(request: NextRequest) {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "strict",
-        maxAge: 30, // testing: 30 seconds
+        maxAge: 60 * 60, // testing: 30 seconds
         path: "/",
       });
 
@@ -93,7 +93,7 @@ export async function middleware(request: NextRequest) {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "strict",
-        maxAge: 60, // testing: 60 seconds
+        maxAge: 60 * 60 * 24, // testing: 60 seconds
         path: "/",
       });
 

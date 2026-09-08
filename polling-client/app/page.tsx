@@ -1,3 +1,4 @@
+
 import  Footer  from "@/components/landing-page-components/Footer";
 import Hero from "@/components/landing-page-components/Hero";
 import MainNavbar from "@/components/landing-page-components/MainNavbar";

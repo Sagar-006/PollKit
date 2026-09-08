@@ -5,20 +5,24 @@ import { fetchWithRefresh } from "@/lib/api";
 import { signOutAction } from "@/lib/signout";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function SignOutButton() {
+  const [loading,setLoading] = useState<boolean>(false);
   const router = useRouter();
 
   const handleSignOut = async () => {
     try {
+      setLoading(true);
       const signout = await fetchWithRefresh("/api/auth/signout", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-            })
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+      setLoading(false);
 
-      router.push("/login");
+      router.replace("/login");
       router.refresh();
     } catch (error) {
       console.error("Failed to sign out:", error);
@@ -30,9 +34,10 @@ export default function SignOutButton() {
       variant="outline"
       onClick={handleSignOut}
       className="cursor-pointer"
+      disabled={loading}
     >
-      <LogOut className="mr-2 h-4 w-4 " />
-      Sign Out
+      <LogOut className="mr-2 h-4 w-4 "/>
+      {loading ? "Signing Out..." : "Sign Out"}
     </Button>
   );
 }
