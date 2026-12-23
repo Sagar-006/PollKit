@@ -28,7 +28,7 @@ app.get("/health", (req, res) => {
 
 app.use((err, req, res, next) => {
   const statusCode = err.statusCode || 500;
-  const message = err.message || "Internal Server Error";
+  const message = statusCode < 500 ? err.message : "Internal Server Error";
 
   console.error("Error:", err.message); // helpful for debugging
 

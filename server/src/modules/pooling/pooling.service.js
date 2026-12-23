@@ -73,18 +73,18 @@ const allPools = async (userId) => {
   return userAllPools;
 };
 
-const deletePool = async (poolId) => {
+const deletePool = async (poolId,userId) => {
   if (!poolId) {
     throw ApiError.conflict("pool ID is missing");
   }
 
   const deleted = await db
     .delete(pools)
-    .where(eq(pools.id, poolId))
+    .where(eq(pools.id, poolId), eq(pools.userId, userId))
     .returning();
 
   if (deleted.length === 0) {
-    throw ApiError.badRequest("Pool not found");
+    throw ApiError.notFound("Pool not found");
   }
 
   return "Pool deleted successfully.";
@@ -113,11 +113,10 @@ const getPoll = async (pollId) => {
 };
 
 const createVote = async ({ userId, pollId, optionId, ip }) => {
-
   if (!pollId || !optionId) {
     throw ApiError.badRequest("missing pollId or optionId");
   }
-
+  // getIo
   const [poll] = await db
     .select()
     .from(pools)
@@ -128,66 +127,78 @@ const createVote = async ({ userId, pollId, optionId, ip }) => {
     throw ApiError.notFound("Poll not found");
   }
 
-  if (!poll.isActive || poll.isPublished) {
+  const isExpired = new Date() >= new Date(poll.expiresAt);
+
+  if (!poll.isActive || poll.isPublished || isExpired) {
     return {
       status: "closed",
       message: "Poll is no longer accepting votes",
-      result:null,
+      result: null,
     };
   }
-  
-  if(!poll.anonymousVoting && !userId){
-    throw ApiError.unauthorized("You must be logged in to vote.")
+  /** new code start here */
+  if (!poll.anonymousVoting && !userId) {
+    throw ApiError.unauthorized("You must be logged in to vote.");
+  }
+
+  const [option] = await db
+    .select()
+    .from(options)
+    .where(and(eq(options.id, optionId), eq(options.poolId, pollId)))
+    .limit(1);
+
+  if (!option) {
+    throw ApiError.badRequest("Invalid option for this poll");
+  }
+  /** new code is end here*/
+
+  if (userId) {
+    const [existingVote] = await db
+      .select()
+      .from(votes)
+      .where(and(eq(votes.pollId, pollId), eq(votes.userId, userId)))
+      .limit(1);
+
+    if (existingVote) {
+      return {
+        message: "you already voted",
+      };
+    }
+  }
+
+  if (!userId && poll.anonymousVoting) {
+    const [existingIp] = await db
+      .select()
+      .from(votes)
+      .where(and(eq(votes.pollId, pollId), eq(votes.ipAddress, ip)))
+      .limit(1);
+
+    if (existingIp) {
+      return {
+        message: "you already voted",
+      };
+    }
+  }
+
+  const vote = await db
+    .insert(votes)
+    .values({
+      optionId: optionId,
+      pollId: pollId,
+      userId: userId ? userId : null,
+      ipAddress: userId ? null : ip || null,
+    })
+    .returning();
+
+  if (vote.length === 0) {
+    throw ApiError.conflict("failed at voting.");
+  }
+
+  return {
+    result: vote[0],
+    message: "vote successfully",
   };
-
-   if(userId){
-     const [existingVote] = await db
-       .select()
-       .from(votes)
-       .where(and(eq(votes.pollId, pollId), eq(votes.userId, userId)))
-       .limit(1);
-
-     if (existingVote) {
-       return {
-         message: "you already voted",
-       };
-     }
-   }
-
-    if(!userId && poll.anonymousVoting){
-      const [existingIp] = await db
-        .select()
-        .from(votes)
-        .where(and(eq(votes.pollId, pollId), eq(votes.ipAddress, ip)))
-        .limit(1);
-
-      if (existingIp) {
-        return {
-          message: "you already voted",
-        };
-      }
-    }
-
-    const vote = await db
-      .insert(votes)
-      .values({
-        optionId: optionId,
-        pollId: pollId,
-        userId: userId ? userId : null,
-        ipAddress: userId ? null : ip || null,
-      })
-      .returning();
-
-
-    if (vote.length === 0) {
-      throw ApiError.conflict("failed at voting.");
-    }
-
-    return {
-      result: vote[0],
-      message: "vote successfully",
-    };
-  }
+}
 
 const getAnalytics = async (pollId, userId) => {
   if (!pollId) {

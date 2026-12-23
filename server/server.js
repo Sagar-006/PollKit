@@ -4,7 +4,7 @@ import app from "./src/app.js";
 import pg from "pg";
 import { initSocket } from "./src/socket.js";
 
-const PORT = process.env.PORT || 8000;
+const PORT = process.env.PORT || 8080;
 
 const client = new pg.Client({
   connectionString: process.env.NEON_DB_DIRECT,

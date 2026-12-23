@@ -45,7 +45,7 @@ const nextResponse = NextResponse.json(data, {
   status: response.status,
 });
 
-if (data.result.message === "vote successfully") {
+if (data.result?.message === "vote successfully") {
   nextResponse.cookies.set(`voted-${data.result.result.pollId}`, "true", {
     httpOnly: true,
     maxAge: 10 * 24 * 60 * 60 * 1000,

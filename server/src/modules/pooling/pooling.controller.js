@@ -22,7 +22,7 @@ const allPools = async (req, res) => {
 };
 
 const deletePool = async (req, res) => {
-  const result = await pollingService.deletePool(req.params.poolid);
+  const result = await pollingService.deletePool(req.params.poolid,req.user.id);
   res.json({ result: result });
 };
 
