@@ -132,7 +132,6 @@ export function CreatePollForm() {
               </Button>
             </div>
 
-            {/* Expiry Date */}
             {/* Expiry Date + Time */}
             <div className="space-y-2">
               <Label>Expiry Date & Time</Label>

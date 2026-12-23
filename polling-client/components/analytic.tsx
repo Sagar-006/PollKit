@@ -4,6 +4,9 @@ import { format } from "date-fns";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { socket } from "@/lib/socket";
 
 interface Option {
   optionId: string;
@@ -28,6 +31,26 @@ interface AnalyticProps {
 }
 
 const Analytic = ({ poll, optionsWithCount, totalVotes }: AnalyticProps) => {
+
+  const router = useRouter();
+
+  useEffect(() => {
+    const joinPoll = () => {
+      socket.emit("join-poll", poll.id); // enter this poll's room
+      router.refresh(); // catch votes missed while disconnected
+    };
+    const handleUpdate = () => router.refresh(); // load new counts
+
+    socket.on("connect", joinPoll);
+    socket.on("poll-updated", handleUpdate);
+    socket.connect();
+
+    return () => {
+      socket.off("connect", joinPoll);
+      socket.off("poll-updated", handleUpdate);
+      socket.disconnect();
+    };
+  }, [poll.id, router]);
   
 
   const formatDate = (dateStr: string) =>{

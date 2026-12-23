@@ -25,6 +25,7 @@ export async function POST(req: Request, { params }: RouteProps) {
         { status: 400 },
       );
     }
+    const forwardedFor = req.headers.get("x-forwarded-for");
 
     const response = await fetch(
       `${process.env.API_URL}/pooling/poll/${pollid}/vote`,
@@ -33,6 +34,7 @@ export async function POST(req: Request, { params }: RouteProps) {
         headers: {
           "Content-Type": "application/json",
           ...(accessToken ? { Cookie: `accessToken=${accessToken}` } : {}),
+          ...(forwardedFor ? { "x-forwarded-for": forwardedFor } : {}),
         },
         body: JSON.stringify(body),
       },

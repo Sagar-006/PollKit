@@ -80,7 +80,7 @@ const deletePool = async (poolId,userId) => {
 
   const deleted = await db
     .delete(pools)
-    .where(eq(pools.id, poolId), eq(pools.userId, userId))
+    .where(and(eq(pools.id, poolId), eq(pools.userId, userId)))
     .returning();
 
   if (deleted.length === 0) {
@@ -116,7 +116,7 @@ const createVote = async ({ userId, pollId, optionId, ip }) => {
   if (!pollId || !optionId) {
     throw ApiError.badRequest("missing pollId or optionId");
   }
-  // getIo
+
   const [poll] = await db
     .select()
     .from(pools)
@@ -193,6 +193,9 @@ const createVote = async ({ userId, pollId, optionId, ip }) => {
   if (vote.length === 0) {
     throw ApiError.conflict("failed at voting.");
   }
+
+  // SocketIo code 
+  getIO().to(poll.id).emit("poll-updated",{pollId: poll.id});
 
   return {
     result: vote[0],
