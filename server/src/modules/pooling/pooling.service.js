@@ -12,8 +12,6 @@ const createPool = async (
   anonymousVoting = false,
   expiresAt,
 ) => {
-
-
   
   if (!userId || !question || !pollOptions) {
     throw ApiError.conflict("Something is missing in form!");
@@ -51,15 +49,12 @@ const createPool = async (
     })
     .returning();
 
-  for (const option of validOptions) {
-    const optionInsert = await db
-      .insert(options)
-      .values({
-        option: option,
-        poolId: pool.id,
-      })
-      .returning();
-  }
+  await db.insert(options).values(
+    validOptions.map((option) => ({
+      option: option,
+      poolId: pool.id,
+    })),
+  );
 
   return "poll created successfully!";
 };

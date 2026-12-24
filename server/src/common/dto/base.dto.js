@@ -3,8 +3,9 @@ class BaseDto {
     static schema = joi.object({});
 
     static validate(data){
-        const{ error , value } = this.schema.validate(data);
-
+        const { error, value } = this.schema.validate(data, {
+          errors: { wrap: { label: false } },
+        });
         if(error){
             const errors = error.details.map(e => e.message);
             return {error:errors,value:null}

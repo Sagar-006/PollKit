@@ -27,7 +27,7 @@ const register = async ({ name, email, password }) => {
     .where(eq(users.email, email));
 
   if (existingUser.length > 0) {
-    throw new Error("Email already exists.");
+    throw ApiError.conflict("Email already exists.");
   }
 
   // hash password
